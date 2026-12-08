@@ -1,7 +1,8 @@
+The following error occurred while loading the extended type data file: Error in TypeData "Microsoft.PowerShell.DeserializingTypeConverter": Cannot create an instance of the type converter for type Microsoft.PowerShell.DeserializingTypeConverter due to exception: The type initializer for 'Microsoft.PowerShell.DeserializingTypeConverter' threw an exception..
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, CheckCircle2, FileArchive, FileText, Lock, PencilLine, Sparkles, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
@@ -77,62 +78,62 @@ export function StudioExpress({ data, template, plan, onTemplateChange, onUsePro
   ] as const
 
   return (
-    <main className="min-h-screen bg-[#fffcf8] text-foreground">
-      <header className="border-b border-orange-100 bg-background/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Button variant="ghost" asChild className="rounded-xl px-2 text-muted-foreground hover:text-foreground">
+    <main className="min-h-screen bg-[#f4f6f9] text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Button variant="ghost" asChild className="rounded-xl px-2 text-slate-500 hover:bg-slate-100 hover:text-slate-950">
             <Link href="/dashboard"><ArrowLeft className="mr-2 h-4 w-4" />Tableau de bord</Link>
           </Button>
-          <div className="hidden items-center gap-3 text-sm font-semibold text-muted-foreground md:flex" aria-label="Progression de création">
+          <div className="hidden items-center gap-3 text-sm font-semibold text-slate-400 md:flex" aria-label="Progression de création">
             <ProgressStep index="1" label="Modèle" active />
-            <span className="h-px w-10 bg-border" />
+            <span className="h-px w-10 bg-slate-200" />
             <ProgressStep index="2" label="Informations" />
-            <span className="h-px w-10 bg-border" />
+            <span className="h-px w-10 bg-slate-200" />
             <ProgressStep index="3" label="Finaliser" />
           </div>
-          <Badge variant="secondary" className="shrink-0 border border-orange-100 bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-primary">Studio Express</Badge>
+          <Badge variant="secondary" className="shrink-0 border border-orange-100 bg-orange-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-primary">Création de CV</Badge>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1500px] gap-8 px-4 py-7 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(390px,0.85fr)] lg:items-start lg:py-10">
+      <div className="mx-auto grid max-w-[1360px] gap-7 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:gap-10 lg:py-8">
         <section className="min-w-0">
-          <div className="max-w-3xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-bold text-primary"><Sparkles className="h-3.5 w-3.5" />CV en quelques minutes</div>
-            <h1 className="max-w-2xl text-4xl font-black tracking-[-0.04em] text-slate-950 sm:text-5xl">Votre CV professionnel,<br /><span className="text-primary">simplement.</span></h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">Choisissez votre modèle, puis partez de votre profil, de votre CV ou de votre archive LinkedIn. Vous pourrez tout modifier après.</p>
+          <div className="mb-7 border-b border-slate-200 pb-6">
+            <div className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-primary"><Sparkles className="h-3.5 w-3.5" />Étape 1 sur 3 · Modèle</div>
+            <h1 className="text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-[38px]">Choisissez un modèle pour votre CV</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">Sélectionnez un style, puis partez de votre profil, d’un CV existant ou saisissez vos informations. Vous pourrez tout modifier ensuite.</p>
           </div>
 
-          <div className="mt-8">
-            <div className="mb-3 flex items-end justify-between gap-3"><div><h2 className="text-lg font-black">1. Choisissez votre modèle</h2><p className="mt-1 text-sm text-muted-foreground">L’aperçu, l’éditeur et le PDF garderont exactement ce style.</p></div><button onClick={() => setShowAllTemplates((value) => !value)} className="shrink-0 text-sm font-bold text-primary hover:underline">{showAllTemplates ? 'Voir moins' : 'Voir tous les modèles'}</button></div>
-            <div className={cn('grid gap-3 sm:grid-cols-3', showAllTemplates && 'max-h-[440px] overflow-y-auto pr-1 sm:grid-cols-4')}>
+          <div>
+            <div className="mb-3 flex items-end justify-between gap-3"><div><h2 className="text-base font-extrabold">Modèles disponibles</h2><p className="mt-1 text-xs text-slate-500 sm:text-sm">Le même style sera repris dans l’éditeur et le PDF.</p></div><button type="button" onClick={() => setShowAllTemplates((value) => !value)} className="shrink-0 rounded-lg px-2 py-1.5 text-xs font-bold text-primary transition hover:bg-orange-50 sm:text-sm">{showAllTemplates ? 'Réduire' : 'Voir les 15 modèles'}</button></div>
+            <div className={cn('grid gap-3 sm:grid-cols-3', showAllTemplates && 'lg:grid-cols-3 xl:grid-cols-4')}>
               {visibleTemplates.map((item) => {
                 const isSelected = item.id === selectedTemplate.id
                 const isLocked = CV_EDITOR_PLAN_LIMITS_ENABLED && !canUseCvEditorFeature(plan, item.plans)
-                return <button key={item.id} type="button" onClick={() => selectTemplate(item.id)} className={cn('group relative overflow-hidden rounded-2xl border-2 bg-card text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]', isSelected ? 'border-primary ring-4 ring-primary/10' : 'border-border/70', isLocked && 'opacity-60')}>
+                return <button key={item.id} type="button" aria-pressed={isSelected} onClick={() => selectTemplate(item.id)} className={cn('group relative overflow-hidden rounded-2xl border bg-white text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-md active:scale-[0.99]', isSelected ? 'border-primary ring-2 ring-primary/15' : 'border-slate-200', isLocked && 'opacity-60')}>
                   <div className="relative h-44 overflow-hidden bg-slate-100">
                     <div className="absolute left-1/2 top-0 h-[250px] w-[177px] -translate-x-1/2 overflow-hidden bg-white shadow-sm"><div className="pointer-events-none" style={{ width: A4_WIDTH, minHeight: A4_HEIGHT, transform: 'scale(0.223)', transformOrigin: 'top left' }}>{renderCvTemplate(item.id, { data: preview, showWatermark: false })}</div></div>
                     {isSelected && <span className="absolute left-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground shadow"><CheckCircle2 className="h-4 w-4" /></span>}
                     {isLocked && <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-slate-950/90 px-2 py-1 text-[9px] font-bold uppercase text-white"><Lock className="h-3 w-3" />Pro</span>}
                   </div>
-                  <div className="p-3"><p className="text-sm font-black">{item.name}</p><p className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">{item.description}</p></div>
+                  <div className="p-3"><p className="text-sm font-black">{item.name}</p><p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">{item.description}</p></div>
                 </button>
               })}
             </div>
           </div>
 
-          <div className="mt-8"><div className="mb-3"><h2 className="text-lg font-black">2. Comment souhaitez-vous commencer ?</h2><p className="mt-1 text-sm text-muted-foreground">Choisissez la méthode la plus rapide pour vous.</p></div>
+          <div className="mt-8 border-t border-slate-200 pt-6"><div className="mb-3"><h2 className="text-base font-extrabold">Comment souhaitez-vous commencer ?</h2><p className="mt-1 text-xs text-slate-500 sm:text-sm">Choisissez la méthode la plus rapide pour vous.</p></div>
             <div className="grid gap-3 sm:grid-cols-3">
-              {sourceCards.map(({ id, title, description, icon: Icon, action }) => <button key={id} type="button" onClick={action} className="group rounded-2xl border border-border/80 bg-card p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md active:scale-[0.98]"><span className="grid h-10 w-10 place-items-center rounded-xl bg-orange-50 text-primary"><Icon className="h-5 w-5" /></span><p className="mt-4 text-sm font-black">{title}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p></button>)}
+              {sourceCards.map(({ id, title, description, icon: Icon, action }) => <button key={id} type="button" onClick={action} className="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md active:scale-[0.99]"><span className="grid h-10 w-10 place-items-center rounded-xl bg-orange-50 text-primary"><Icon className="h-5 w-5" /></span><p className="mt-4 text-sm font-black">{title}</p><p className="mt-1 text-xs leading-5 text-slate-500">{description}</p></button>)}
             </div>
-            <button type="button" onClick={onManualStart} className="mt-4 inline-flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-orange-50 hover:text-primary"><PencilLine className="h-4 w-4" />Je préfère remplir moi-même</button>
+            <button type="button" onClick={onManualStart} className="mt-3 inline-flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-slate-500 transition-colors hover:bg-orange-50 hover:text-primary"><PencilLine className="h-4 w-4" />Je préfère remplir moi-même</button>
           </div>
         </section>
 
-        <aside className="lg:sticky lg:top-6">
-          <Card className="overflow-hidden rounded-3xl border-orange-100 bg-card p-3 shadow-[0_18px_60px_rgba(73,38,12,0.12)]">
-            <div className="flex items-center justify-between px-2 pb-3"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Votre aperçu</p><p className="mt-1 text-sm font-black">{selectedTemplate.name}</p></div><Badge variant="secondary" className="bg-emerald-50 text-[10px] text-emerald-700">A4 fidèle</Badge></div>
-            <div className="max-h-[640px] overflow-auto rounded-2xl bg-[#f3ede6] p-3"><div className="mx-auto h-[562px] w-[397px] overflow-hidden bg-white shadow-2xl sm:h-[675px] sm:w-[477px]"><div style={{ width: A4_WIDTH, minHeight: A4_HEIGHT, transform: 'scale(0.6)', transformOrigin: 'top left' }}>{renderCvTemplate(selectedTemplate.id, { data: preview, showWatermark: CV_EDITOR_PLAN_LIMITS_ENABLED && plan.limites.filigrane })}</div></div></div>
-            <p className="px-2 pt-3 text-center text-xs leading-5 text-muted-foreground">Même modèle à l’écran, dans l’éditeur et dans votre PDF.</p>
+        <aside className="lg:sticky lg:top-[88px]">
+          <Card className="overflow-hidden rounded-3xl border-slate-200 bg-white p-4 shadow-[0_16px_48px_rgba(15,23,42,0.09)] sm:p-5">
+            <div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-primary">Aperçu en direct</p><p className="mt-1 text-base font-black text-slate-900">{selectedTemplate.name}</p></div><Badge variant="secondary" className="border border-slate-200 bg-slate-50 text-[10px] text-slate-600">Format A4</Badge></div>
+            <ResponsiveCvPreview templateId={selectedTemplate.id} data={preview} showWatermark={CV_EDITOR_PLAN_LIMITS_ENABLED && plan.limites.filigrane} />
+            <p className="pt-3 text-center text-[11px] leading-5 text-slate-500">Votre modèle sera conservé dans l’éditeur et dans le PDF.</p>
           </Card>
         </aside>
       </div>
@@ -140,6 +141,28 @@ export function StudioExpress({ data, template, plan, onTemplateChange, onUsePro
   )
 }
 
-function ProgressStep({ index, label, active = false }: { index: string; label: string; active?: boolean }) {
-  return <span className={cn('flex items-center gap-2', active ? 'text-foreground' : 'text-muted-foreground')}><span className={cn('grid h-6 w-6 place-items-center rounded-full border text-[11px] font-black', active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-muted')}>{index}</span>{label}</span>
+function ResponsiveCvPreview({ templateId, data, showWatermark }: { templateId: string; data: CVDonnees; showWatermark: boolean }) {
+  const frameRef = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(0.48)
+
+  useEffect(() => {
+    const frame = frameRef.current
+    if (!frame) return
+    const updateScale = () => setScale(Math.min(0.56, frame.clientWidth / A4_WIDTH))
+    updateScale()
+    const observer = new ResizeObserver(updateScale)
+    observer.observe(frame)
+    return () => observer.disconnect()
+  }, [])
+
+  return <div ref={frameRef} className="relative mx-auto w-full max-w-[430px] overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-inner" style={{ aspectRatio: `${A4_WIDTH} / ${A4_HEIGHT}` }}>
+    <div className="absolute left-0 top-0 origin-top-left bg-white shadow-xl" style={{ width: A4_WIDTH, minHeight: A4_HEIGHT, transform: `scale(${scale})` }}>
+      {renderCvTemplate(templateId, { data, showWatermark })}
+    </div>
+  </div>
 }
+
+function ProgressStep({ index, label, active = false }: { index: string; label: string; active?: boolean }) {
+  return <span className={cn('flex items-center gap-2', active ? 'text-slate-900' : 'text-slate-400')}><span className={cn('grid h-6 w-6 place-items-center rounded-full border text-[11px] font-black', active ? 'border-primary bg-primary text-primary-foreground' : 'border-slate-200 bg-slate-50')}>{index}</span>{label}</span>
+}
+
