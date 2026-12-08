@@ -1,4 +1,3 @@
-The following error occurred while loading the extended type data file: Error in TypeData "Microsoft.PowerShell.DeserializingTypeConverter": Cannot create an instance of the type converter for type Microsoft.PowerShell.DeserializingTypeConverter due to exception: The type initializer for 'Microsoft.PowerShell.DeserializingTypeConverter' threw an exception..
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -565,4 +564,3 @@ export function DocumentCvEditor({ cv }: DocumentCvEditorProps) {
     </div>
   </main>
 }
-
