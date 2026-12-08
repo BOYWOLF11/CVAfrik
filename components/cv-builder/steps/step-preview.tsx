@@ -23,6 +23,36 @@ interface StepPreviewProps {
 const A4_W = 794
 const A4_H = 1123
 
+function FitPagePreview({ template, data, showWatermark }: { template: string; data: CVDonnees; showWatermark: boolean }) {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(0.5)
+
+  useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    const resize = () => {
+      const availableWidth = Math.max(1, viewport.clientWidth - 32)
+      const availableHeight = Math.max(1, viewport.clientHeight - 32)
+      setScale(Math.min(1, availableWidth / A4_W, availableHeight / A4_H))
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(viewport)
+    return () => observer.disconnect()
+  }, [])
+
+  const width = Math.round(A4_W * scale)
+  const height = Math.round(A4_H * scale)
+
+  return <div ref={viewportRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4">
+    <div style={{ width, height, flexShrink: 0, position: 'relative' }}>
+      <div className="absolute left-0 top-0 overflow-hidden bg-white shadow-2xl" style={{ width: A4_W, minHeight: A4_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+        {renderCvTemplate(template, { data, showWatermark })}
+      </div>
+    </div>
+  </div>
+}
+
 const previewFallback: CVDonnees = {
   informations_personnelles: { nom: 'Kouassi', prenom: 'Aïcha', email: 'aicha@email.com', telephone: '+229 01 00 00 00', adresse: 'Cotonou, Bénin', linkedin: 'linkedin.com/in/aicha-kouassi' },
   titre_professionnel: 'Chargée de projet digital',
@@ -107,9 +137,9 @@ export function StepPreview({ data, template, onTemplateChange, plan }: StepPrev
         <div className="flex flex-col gap-2 sm:flex-row">
           <Dialog>
             <DialogTrigger asChild><Button variant="outline" className="rounded-xl"><Maximize2 className="mr-2 h-4 w-4 text-primary" />Voir en grand</Button></DialogTrigger>
-            <DialogContent className="flex h-[95vh] max-w-[100vw] flex-col overflow-auto border-none bg-slate-950/90 p-4 backdrop-blur-md">
-              <DialogHeader><DialogTitle className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-slate-200"><FileText className="h-4 w-4 text-primary" />Aperçu {currentTemplate.name}</DialogTitle></DialogHeader>
-              <div className="flex flex-1 justify-center overflow-auto py-4"><div className="shrink-0 overflow-hidden bg-white shadow-2xl" style={{ width: A4_W, minHeight: A4_H }}>{renderCvTemplate(template, { data, showWatermark: CV_EDITOR_PLAN_LIMITS_ENABLED && plan.limites.filigrane })}</div></div>
+            <DialogContent className="grid h-[94dvh] w-[min(96vw,1100px)] max-w-none grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden border-none bg-slate-950/95 p-4 backdrop-blur-md sm:max-w-none">
+              <DialogHeader className="pr-10"><DialogTitle className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-slate-200"><FileText className="h-4 w-4 text-primary" />Aperçu {currentTemplate.name}</DialogTitle></DialogHeader>
+              <FitPagePreview template={template} data={data} showWatermark={CV_EDITOR_PLAN_LIMITS_ENABLED && plan.limites.filigrane} />
             </DialogContent>
           </Dialog>
           <Button onClick={downloadPdf} disabled={isExporting} className="rounded-xl px-5">
