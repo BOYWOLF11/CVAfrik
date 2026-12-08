@@ -1,4 +1,3 @@
-The following error occurred while loading the extended type data file: Error in TypeData "Microsoft.PowerShell.DeserializingTypeConverter": Cannot create an instance of the type converter for type Microsoft.PowerShell.DeserializingTypeConverter due to exception: The type initializer for 'Microsoft.PowerShell.DeserializingTypeConverter' threw an exception..
 'use client'
 
 import Link from 'next/link'
@@ -165,4 +164,3 @@ function ResponsiveCvPreview({ templateId, data, showWatermark }: { templateId: 
 function ProgressStep({ index, label, active = false }: { index: string; label: string; active?: boolean }) {
   return <span className={cn('flex items-center gap-2', active ? 'text-slate-900' : 'text-slate-400')}><span className={cn('grid h-6 w-6 place-items-center rounded-full border text-[11px] font-black', active ? 'border-primary bg-primary text-primary-foreground' : 'border-slate-200 bg-slate-50')}>{index}</span>{label}</span>
 }
-
