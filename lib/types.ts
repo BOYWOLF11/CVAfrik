@@ -49,6 +49,9 @@ export interface CVDonnees {
   langues: Langue[]
   certifications?: Certification[]
   centres_interet?: string[]
+  /** Extensible editor content stays in the existing JSONB column for older CVs. */
+  editor_document?: import('@/lib/cv-editor-document').CvEditorDocument
+  editor_sections?: Array<{ id: string; title: string; body: string }>
 }
 
 export interface Formation {

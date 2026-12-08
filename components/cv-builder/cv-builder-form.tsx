@@ -24,6 +24,7 @@ import { toast } from 'sonner'
 import type { Profile, PlanConfig, CV, CVDonnees } from '@/lib/types'
 import { motion, AnimatePresence } from 'framer-motion'
 import { renderCvTemplate } from './templates/cv-preview-collection'
+import { CV_EDITOR_PLAN_LIMITS_ENABLED } from '@/lib/cv-editor-access'
 
 import { StepPersonalInfo } from './steps/step-personal-info'
 import { StepFormation } from './steps/step-formation'
@@ -432,7 +433,7 @@ export function CVBuilderForm({
                         transformOrigin: 'top left',
                       }}
                     >
-                      {renderCvTemplate(template, { data: cvData, showWatermark: plan.limites.filigrane })}
+                      {renderCvTemplate(template, { data: cvData, showWatermark: CV_EDITOR_PLAN_LIMITS_ENABLED && plan.limites.filigrane })}
                     </div>
                   </div>
                 </div>

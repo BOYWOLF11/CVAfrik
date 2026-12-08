@@ -6,6 +6,7 @@ import { checkAndGetProfile } from '@/lib/supabase/profile'
 import { PLANS } from '@/lib/types'
 import { getEffectivePlan } from '@/lib/subscription'
 import { templateCatalog } from '@/components/cv-builder/templates/cv-preview-collection'
+import { canCreateCvWithPlan, canUseCvEditorFeature, CV_EDITOR_PLAN_LIMITS_ENABLED } from '@/lib/cv-editor-access'
 
 export const metadata: Metadata = {
   title: 'Creer mon CV',
@@ -25,6 +26,8 @@ export default async function CVBuilderPage({ searchParams }: PageProps) {
     redirect('/auth/connexion?redirect=/cv-builder')
   }
 
+  if (params.edit) redirect(`/cv-editor?edit=${encodeURIComponent(params.edit)}`)
+
   // Get user profile
   const profile = await checkAndGetProfile(supabase, user.id)
 
@@ -36,32 +39,19 @@ export default async function CVBuilderPage({ searchParams }: PageProps) {
   const subscription = await getEffectivePlan(supabase, user.id)
   const plan = PLANS.find(p => p.id === subscription.planId) || PLANS[0]
 
-  const requestedTemplate = params.template || 'moderne'
-  const templateExists = templateCatalog.some((item) => item.id === requestedTemplate)
-  const templateAllowed = templateExists && (
+  const requestedTemplateRaw = params.template || 'moderne'
+  const templateExists = templateCatalog.some((item) => item.id === requestedTemplateRaw)
+  const requestedTemplate = templateExists ? requestedTemplateRaw : 'moderne'
+  const templateAllowed = templateExists && canUseCvEditorFeature(plan, ['pro', 'premium']) && (
     plan.limites.templates.includes('all') || plan.limites.templates.includes(requestedTemplate)
-  )
+  ) || (templateExists && !CV_EDITOR_PLAN_LIMITS_ENABLED)
 
-  if (!templateAllowed) {
+  if (CV_EDITOR_PLAN_LIMITS_ENABLED && !templateAllowed) {
     redirect('/tarifs?locked=template')
   }
 
   // Check if editing existing CV
-  let existingCV = null
-  if (params.edit) {
-    const { data } = await supabase
-      .from('cvs')
-      .select('*')
-      .eq('id', params.edit)
-      .eq('user_id', user.id)
-      .single()
-    existingCV = data
-  }
-
-  // Check monthly limits for free plan
-  const canCreate = plan.limites.cvs_par_mois === null || 
-    profile.cvs_generes_ce_mois < (plan.limites.cvs_par_mois || 0) ||
-    existingCV !== null
+  const canCreate = canCreateCvWithPlan(plan, profile.cvs_generes_ce_mois)
 
   if (!canCreate) {
     redirect('/tarifs?locked=cv')
@@ -71,7 +61,7 @@ export default async function CVBuilderPage({ searchParams }: PageProps) {
     <CVBuilderForm 
       profile={profile}
       plan={plan}
-      existingCV={existingCV}
+      existingCV={null}
       canCreate={canCreate}
       selectedTemplate={requestedTemplate}
     />

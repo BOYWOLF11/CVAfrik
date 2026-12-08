@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { getEffectivePlan } from '@/lib/subscription'
-import { PLANS } from '@/lib/types'
 import { templateCatalog } from '@/components/cv-builder/templates/cv-preview-collection'
+import { CV_EDITOR_PLAN_LIMITS_ENABLED } from '@/lib/cv-editor-access'
+import type { PlanConfig } from '@/lib/types'
 
 const MAX_TITLE_LENGTH = 120
 
@@ -19,7 +19,28 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Connexion requise.' }, { status: 401 })
     }
 
-    const body = await request.json()
+    const rawBody = await request.text()
+    if (rawBody.length > 6_000_000) {
+      return NextResponse.json({ error: 'Le document est trop volumineux. Réduisez la taille des images.' }, { status: 413 })
+    }
+    const body = JSON.parse(rawBody)
+
+    if (body.action === 'duplicate') {
+      const sourceId = typeof body.cvId === 'string' ? body.cvId : ''
+      if (!sourceId) return NextResponse.json({ error: 'CV source manquant.' }, { status: 400 })
+      const { data: source, error: sourceError } = await supabase
+        .from('cvs').select('titre, donnees, template').eq('id', sourceId).eq('user_id', user.id).maybeSingle()
+      if (sourceError) throw sourceError
+      if (!source) return NextResponse.json({ error: 'CV introuvable.' }, { status: 404 })
+      const titleBase = String(source.titre || 'Mon CV professionnel').slice(0, MAX_TITLE_LENGTH - 8)
+      const { data: copy, error: copyError } = await supabase
+        .from('cvs')
+        .insert({ user_id: user.id, titre: `${titleBase} (copie)`, donnees: source.donnees, template: source.template })
+        .select('id')
+        .single()
+      if (copyError) throw copyError
+      return NextResponse.json({ success: true, id: copy.id, action: 'duplicated' })
+    }
     const cvId = typeof body.cvId === 'string' && body.cvId ? body.cvId : null
     const titre = typeof body.titre === 'string' ? body.titre.trim().slice(0, MAX_TITLE_LENGTH) : ''
     const template = typeof body.template === 'string' ? body.template : ''
@@ -34,14 +55,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Le modèle sélectionné est introuvable.' }, { status: 400 })
     }
 
-    const subscription = await getEffectivePlan(supabase, user.id)
-    const plan = PLANS.find((item) => item.id === subscription.planId) || PLANS[0]
-
-    if (!isTemplateAvailable(template, plan.limites.templates)) {
-      return NextResponse.json(
-        { error: 'Ce modèle est réservé au plan Pro.', code: 'template_locked' },
-        { status: 403 },
-      )
+    let plan: PlanConfig | null = null
+    if (CV_EDITOR_PLAN_LIMITS_ENABLED) {
+      const { getEffectivePlan } = await import('@/lib/subscription')
+      const { PLANS } = await import('@/lib/types')
+      const subscription = await getEffectivePlan(supabase, user.id)
+      plan = PLANS.find((item) => item.id === subscription.planId) || PLANS[0]
+      if (!isTemplateAvailable(template, plan.limites.templates)) {
+        return NextResponse.json({ error: 'Ce modèle est réservé au plan Pro.', code: 'template_locked' }, { status: 403 })
+      }
     }
 
     if (cvId) {
@@ -80,8 +102,8 @@ export async function POST(request: Request) {
 
     if (profileError) throw profileError
 
-    const limit = plan.limites.cvs_par_mois
-    if (limit !== null && profile.cvs_generes_ce_mois >= limit) {
+    const limit = plan?.limites.cvs_par_mois
+    if (limit != null && profile.cvs_generes_ce_mois >= limit) {
       return NextResponse.json(
         { error: 'La limite mensuelle de CV de votre plan est atteinte.', code: 'cv_limit' },
         { status: 403 },

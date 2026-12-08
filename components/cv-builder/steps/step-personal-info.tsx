@@ -26,6 +26,7 @@ import { toast } from 'sonner'
 import Image from 'next/image'
 import { ProfileImportDialog } from '../profile-import-dialog'
 import { ACCEPTED_IMAGE_ACCEPT, validateImageFile } from '@/lib/images/client-validation'
+import { CV_EDITOR_PLAN_LIMITS_ENABLED } from '@/lib/cv-editor-access'
 
 interface StepPersonalInfoProps {
   data: CVDonnees
@@ -35,7 +36,7 @@ interface StepPersonalInfoProps {
 }
 
 export function StepPersonalInfo({ data, onUpdate, plan, onImport }: StepPersonalInfoProps) {
-  const isFreePlan = plan.id === 'gratuit'
+  const isFreePlan = CV_EDITOR_PLAN_LIMITS_ENABLED && plan.id === 'gratuit'
   const [isGeneratingBio, setIsGeneratingBio] = useState(false)
 
   const handlePersonalChange = (field: string, value: string) => {

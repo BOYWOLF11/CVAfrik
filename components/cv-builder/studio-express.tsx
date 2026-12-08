@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import type { CVDonnees, PlanConfig } from '@/lib/types'
 import { renderCvTemplate, templateCatalog } from './templates/cv-preview-collection'
+import { canUseCvEditorFeature, CV_EDITOR_PLAN_LIMITS_ENABLED } from '@/lib/cv-editor-access'
 
 interface StudioExpressProps {
   data: CVDonnees
@@ -62,7 +63,7 @@ export function StudioExpress({ data, template, plan, onTemplateChange, onUsePro
   const selectTemplate = (templateId: string) => {
     const item = templateCatalog.find((candidate) => candidate.id === templateId)
     if (!item) return
-    if (plan.id === 'gratuit' && !item.plans.includes('gratuit')) {
+    if (CV_EDITOR_PLAN_LIMITS_ENABLED && !canUseCvEditorFeature(plan, item.plans)) {
       toast.error('Ce modèle est réservé au plan Pro.')
       return
     }
@@ -106,7 +107,7 @@ export function StudioExpress({ data, template, plan, onTemplateChange, onUsePro
             <div className={cn('grid gap-3 sm:grid-cols-3', showAllTemplates && 'max-h-[440px] overflow-y-auto pr-1 sm:grid-cols-4')}>
               {visibleTemplates.map((item) => {
                 const isSelected = item.id === selectedTemplate.id
-                const isLocked = plan.id === 'gratuit' && !item.plans.includes('gratuit')
+                const isLocked = CV_EDITOR_PLAN_LIMITS_ENABLED && !canUseCvEditorFeature(plan, item.plans)
                 return <button key={item.id} type="button" onClick={() => selectTemplate(item.id)} className={cn('group relative overflow-hidden rounded-2xl border-2 bg-card text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]', isSelected ? 'border-primary ring-4 ring-primary/10' : 'border-border/70', isLocked && 'opacity-60')}>
                   <div className="relative h-44 overflow-hidden bg-slate-100">
                     <div className="absolute left-1/2 top-0 h-[250px] w-[177px] -translate-x-1/2 overflow-hidden bg-white shadow-sm"><div className="pointer-events-none" style={{ width: A4_WIDTH, minHeight: A4_HEIGHT, transform: 'scale(0.223)', transformOrigin: 'top left' }}>{renderCvTemplate(item.id, { data: preview, showWatermark: false })}</div></div>
@@ -130,7 +131,7 @@ export function StudioExpress({ data, template, plan, onTemplateChange, onUsePro
         <aside className="lg:sticky lg:top-6">
           <Card className="overflow-hidden rounded-3xl border-orange-100 bg-card p-3 shadow-[0_18px_60px_rgba(73,38,12,0.12)]">
             <div className="flex items-center justify-between px-2 pb-3"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Votre aperçu</p><p className="mt-1 text-sm font-black">{selectedTemplate.name}</p></div><Badge variant="secondary" className="bg-emerald-50 text-[10px] text-emerald-700">A4 fidèle</Badge></div>
-            <div className="max-h-[640px] overflow-auto rounded-2xl bg-[#f3ede6] p-3"><div className="mx-auto h-[562px] w-[397px] overflow-hidden bg-white shadow-2xl sm:h-[675px] sm:w-[477px]"><div style={{ width: A4_WIDTH, minHeight: A4_HEIGHT, transform: 'scale(0.6)', transformOrigin: 'top left' }}>{renderCvTemplate(selectedTemplate.id, { data: preview, showWatermark: plan.limites.filigrane })}</div></div></div>
+            <div className="max-h-[640px] overflow-auto rounded-2xl bg-[#f3ede6] p-3"><div className="mx-auto h-[562px] w-[397px] overflow-hidden bg-white shadow-2xl sm:h-[675px] sm:w-[477px]"><div style={{ width: A4_WIDTH, minHeight: A4_HEIGHT, transform: 'scale(0.6)', transformOrigin: 'top left' }}>{renderCvTemplate(selectedTemplate.id, { data: preview, showWatermark: CV_EDITOR_PLAN_LIMITS_ENABLED && plan.limites.filigrane })}</div></div></div>
             <p className="px-2 pt-3 text-center text-xs leading-5 text-muted-foreground">Même modèle à l’écran, dans l’éditeur et dans votre PDF.</p>
           </Card>
         </aside>
